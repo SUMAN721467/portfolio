@@ -13,7 +13,7 @@ export function Reveal({ children, delay = 0, className, y = 24 }: RevealProps) 
     <motion.div
       initial={{ opacity: 0, y, scale: 0.985 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: false, amount: 0.14, margin: "-20px 0px -16% 0px" }}
+      viewport={{ once: false, amount: 0.12, margin: "-16px 0px -48px 0px" }}
       transition={{ duration: 0.58, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >

@@ -295,7 +295,7 @@ export function HomePage() {
         </motion.div>
       </section>
 
-      <section className="border-b border-border bg-bg-secondary/35 py-10 backdrop-blur-[1px] sm:py-12 lg:py-14">
+      <section className="border-b border-border bg-bg-secondary/35 py-8 backdrop-blur-[1px] sm:py-12 lg:py-14">
         <div className="editorial-container grid gap-8 lg:grid-cols-12 lg:items-center">
           <Reveal className="lg:col-span-5">
             <p className="editorial-label">Introduction</p>
@@ -353,7 +353,7 @@ export function HomePage() {
 
       <ShowReelsSection reels={showReels} />
 
-      <section className="border-b border-border bg-bg-secondary/35 py-10 backdrop-blur-[1px] sm:py-12 lg:py-14">
+      <section className="border-b border-border bg-bg-secondary/35 py-8 backdrop-blur-[1px] sm:py-12 lg:py-14">
         <div className="editorial-container">
           <Reveal>
             <SectionHeading
@@ -446,7 +446,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-border bg-bg-secondary/35 py-10 backdrop-blur-[1px] sm:py-12 lg:py-14">
+      <section className="border-b border-border bg-bg-secondary/35 py-8 backdrop-blur-[1px] sm:py-12 lg:py-14">
         <div className="editorial-container">
           <Reveal>
             <SectionHeading

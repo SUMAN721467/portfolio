@@ -23,7 +23,7 @@ export function ProjectCard({ project, priority = false }: ProjectCardProps) {
     <motion.article
       initial={{ opacity: 0, y: 20, scale: 0.985 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: false, amount: 0.15, margin: "-20px 0px -14% 0px" }}
+      viewport={{ once: false, amount: 0.12, margin: "-16px 0px -48px 0px" }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="group mb-3.5 break-inside-avoid sm:mb-5"
     >
