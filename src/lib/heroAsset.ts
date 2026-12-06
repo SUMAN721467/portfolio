@@ -1,7 +1,15 @@
-import heroBannerImg from "@/assets/hero-image.png";
-import profilePhotoImg from "@/assets/profile-photo.jpg";
 import { optimizeImageUrl } from "@/lib/cloudinaryUrl";
 import type { ProjectMedia } from "@/types/database";
+
+const heroModules = import.meta.glob<string>("../assets/hero-image.*", {
+  eager: true,
+  import: "default",
+});
+
+const profileModules = import.meta.glob<string>("../assets/profile-photo.*", {
+  eager: true,
+  import: "default",
+});
 
 const bhubanModules = import.meta.glob<string>("../assets/Bhuban bam/*", {
   eager: true,
@@ -12,6 +20,12 @@ const satinderModules = import.meta.glob<string>("../assets/Satinder Sartaj/*", 
   eager: true,
   import: "default",
 });
+
+const heroBannerImg =
+  Object.values(heroModules)[0] ?? "/placeholders/hero.svg";
+
+const profilePhotoImg =
+  Object.values(profileModules)[0] ?? "/placeholders/portrait.svg";
 
 const bhubanPhotos = Object.entries(bhubanModules)
   .sort(([a], [b]) => a.localeCompare(b))
@@ -85,7 +99,7 @@ export function getLocalProjectGallery(
 ): ProjectMedia[] {
   const now = "2026-12-01T00:00:00.000Z";
 
-  if (slug === "bhuban-bam-event-coverage") {
+  if (slug === "bhuban-bam-event-coverage" && bhubanPhotos.length > 0) {
     return bhubanPhotos.map((_, idx) => ({
       id: `local-bhuban-${idx}`,
       project_id: projectId,
@@ -106,7 +120,10 @@ export function getLocalProjectGallery(
     }));
   }
 
-  if (slug === "satinder-sartaj-musical-concert") {
+  if (
+    slug === "satinder-sartaj-musical-concert" &&
+    satinderPhotos.length > 0
+  ) {
     return satinderPhotos.map((_, idx) => ({
       id: `local-satinder-${idx}`,
       project_id: projectId,
