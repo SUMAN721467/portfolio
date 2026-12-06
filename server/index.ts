@@ -93,15 +93,20 @@ ${urls
   res.type("application/xml").send(xml);
 });
 
-// Serve built Vite SPA in production
-const distDir = path.resolve(process.cwd(), "dist");
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
-  app.get("*", (_req, res) => {
-    res.sendFile(path.join(distDir, "index.html"));
+// Serve built Vite SPA & start listener only when running as a standalone Node server (not Vercel serverless)
+if (!process.env.VERCEL) {
+  const distDir = path.resolve(process.cwd(), "dist");
+  if (fs.existsSync(distDir)) {
+    app.use(express.static(distDir));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+
+  app.listen(port, () => {
+    console.log(`Node.js API server listening on http://localhost:${port}`);
   });
 }
 
-app.listen(port, () => {
-  console.log(`Node.js API server listening on http://localhost:${port}`);
-});
+export { app };
+export default app;
