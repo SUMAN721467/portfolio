@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" fill="none">
+  <rect width="1920" height="1080" fill="#090909"/>
+  <radialGradient id="heroGlow" cx="50%" cy="44%" r="55%">
+    <stop offset="0%" stop-color="#B69A75" stop-opacity="0.16"/>
+    <stop offset="45%" stop-color="#1C1C1C" stop-opacity="0.35"/>
+    <stop offset="100%" stop-color="#090909" stop-opacity="1"/>
+  </radialGradient>
+  <rect width="1920" height="1080" fill="url(#heroGlow)"/>
+  <rect x="64" y="64" width="1792" height="952" stroke="#303030" stroke-width="1"/>
+  <circle cx="960" cy="540" r="280" stroke="#B69A75" stroke-opacity="0.22" stroke-width="1"/>
+  <circle cx="960" cy="540" r="190" stroke="#303030" stroke-width="1" stroke-dasharray="4 8"/>
+  <line x1="960" y1="210" x2="960" y2="275" stroke="#B69A75" stroke-opacity="0.4"/>
+  <line x1="960" y1="805" x2="960" y2="870" stroke="#B69A75" stroke-opacity="0.4"/>
+  <line x1="630" y1="540" x2="695" y2="540" stroke="#B69A75" stroke-opacity="0.4"/>
+  <line x1="1225" y1="540" x2="1290" y2="540" stroke="#B69A75" stroke-opacity="0.4"/>
+  <text x="960" y="968" text-anchor="middle" fill="#A5A5A5" font-family="sans-serif" font-size="14" letter-spacing="4">HERO PHOTOGRAPH PLACEHOLDER · 16:9 · REPLACE IN ADMIN SETTINGS</text>
+</svg>

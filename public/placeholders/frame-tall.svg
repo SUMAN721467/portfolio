@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1350" width="900" height="1350" fill="none">
+  <rect width="900" height="1350" fill="#141414"/>
+  <radialGradient id="g3" cx="50%" cy="35%" r="65%">
+    <stop offset="0%" stop-color="#B69A75" stop-opacity="0.24"/>
+    <stop offset="100%" stop-color="#090909" stop-opacity="1"/>
+  </radialGradient>
+  <rect width="900" height="1350" fill="url(#g3)"/>
+  <rect x="40" y="40" width="820" height="1270" stroke="#303030" stroke-width="1"/>
+  <line x1="40" y1="675" x2="860" y2="675" stroke="#B69A75" stroke-opacity="0.18"/>
+  <line x1="450" y1="40" x2="450" y2="1310" stroke="#B69A75" stroke-opacity="0.18"/>
+  <text x="450" y="1250" text-anchor="middle" fill="#A5A5A5" font-family="sans-serif" font-size="13" letter-spacing="3">PLACEHOLDER VERTICAL · 2:3 · REPLACE IN ADMIN</text>
+</svg>

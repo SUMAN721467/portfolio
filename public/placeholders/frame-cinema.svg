@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 820" width="1920" height="820" fill="none">
+  <rect width="1920" height="820" fill="#0F0F0F"/>
+  <radialGradient id="g6" cx="50%" cy="50%" r="58%">
+    <stop offset="0%" stop-color="#B69A75" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#090909" stop-opacity="1"/>
+  </radialGradient>
+  <rect width="1920" height="820" fill="url(#g6)"/>
+  <rect x="56" y="56" width="1808" height="708" stroke="#303030" stroke-width="1"/>
+  <text x="960" y="725" text-anchor="middle" fill="#A5A5A5" font-family="sans-serif" font-size="13" letter-spacing="4">PLACEHOLDER ANAMORPHIC FRAME · 2.35:1 · REPLACE IN ADMIN</text>
+</svg>

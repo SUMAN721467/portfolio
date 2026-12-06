@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <rect width="1600" height="900" fill="#111111"/>
+  <radialGradient id="g5" cx="62%" cy="48%" r="60%">
+    <stop offset="0%" stop-color="#B69A75" stop-opacity="0.2"/>
+    <stop offset="100%" stop-color="#090909" stop-opacity="1"/>
+  </radialGradient>
+  <rect width="1600" height="900" fill="url(#g5)"/>
+  <rect x="48" y="48" width="1504" height="804" stroke="#303030" stroke-width="1"/>
+  <line x1="48" y1="120" x2="1552" y2="120" stroke="#303030"/>
+  <line x1="48" y1="780" x2="1552" y2="780" stroke="#303030"/>
+  <text x="800" y="820" text-anchor="middle" fill="#A5A5A5" font-family="sans-serif" font-size="13" letter-spacing="4">PLACEHOLDER CINEMA FRAME · 16:9 · REPLACE IN ADMIN</text>
+</svg>

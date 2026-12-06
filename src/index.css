@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #090909;
+  --bg-secondary: #121212;
+  --bg-card: #1c1c1c;
+  --bg-elevated: #222222;
+  --text-primary: #f2f0eb;
+  --text-secondary: #a5a5a5;
+  --accent: #b69a75;
+  --border: #303030;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: rgba(182, 154, 117, 0.28);
+    color: #f2f0eb;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #303030;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b69a75;
+}
+
+@layer utilities {
+  .editorial-container {
+    @apply mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .editorial-label {
+    font-family: "Manrope", system-ui, sans-serif;
+    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-accent;
+  }
+}
+
+/* Lightweight GPU-composited cinematic cursor */
+html.custom-cursor-active,
+html.custom-cursor-active body,
+html.custom-cursor-active a,
+html.custom-cursor-active button,
+html.custom-cursor-active label,
+html.custom-cursor-active .cursor-pointer,
+html.custom-cursor-active [role="button"] {
+  cursor: none;
+}
+
+html.custom-cursor-active input,
+html.custom-cursor-active textarea {
+  cursor: text;
+}
+
+html.custom-cursor-active select {
+  cursor: pointer;
+}
+
+.cinema-cursor-dot,
+.cinema-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cinema-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background-color: #b69a75;
+  transition: opacity 0.18s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
+}
+
+.cinema-cursor-dot.is-hover {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
+  background-color: #f2f0eb;
+}
+
+.cinema-cursor-dot.is-pressed {
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+}
+
+.cinema-cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(182, 154, 117, 0.55);
+  transition:
+    opacity 0.18s ease,
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.cinema-cursor-ring.is-hover {
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  margin-top: -21px;
+  border-color: rgba(182, 154, 117, 0.9);
+  background-color: rgba(182, 154, 117, 0.08);
+}
+
+.cinema-cursor-ring.is-pressed {
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-color: #f2f0eb;
+}
+
+.cinema-cursor-dot.is-input,
+.cinema-cursor-ring.is-input {
+  opacity: 0 !important;
+}
+
+@keyframes reels-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.reels-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation-name: reels-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.reels-marquee-wrapper:hover .reels-marquee-track,
+.reels-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reels-marquee-track {
+    animation: none !important;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

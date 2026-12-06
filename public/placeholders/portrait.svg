@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125" fill="none">
+  <rect width="900" height="1125" fill="#121212"/>
+  <radialGradient id="pGlow" cx="50%" cy="38%" r="55%">
+    <stop offset="0%" stop-color="#B69A75" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#090909" stop-opacity="0.95"/>
+  </radialGradient>
+  <rect width="900" height="1125" fill="url(#pGlow)"/>
+  <rect x="40" y="40" width="820" height="1045" stroke="#303030" stroke-width="1"/>
+  <circle cx="450" cy="400" r="110" stroke="#B69A75" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M270 860 C270 690 630 690 630 860" stroke="#303030" stroke-width="1.5"/>
+  <text x="450" y="1030" text-anchor="middle" fill="#A5A5A5" font-family="sans-serif" font-size="13" letter-spacing="3">PORTRAIT PLACEHOLDER · 4:5 · UPDATE IN ADMIN PROFILE</text>
+</svg>
