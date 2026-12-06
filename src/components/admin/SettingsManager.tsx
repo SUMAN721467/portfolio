@@ -1,10 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Save, KeyRound, Upload, Monitor, Smartphone } from "lucide-react";
 import type { Project, SiteSettings } from "@/types/database";
-import {
-  getSupabaseBrowserClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { adminFetch } from "@/lib/api/adminFetch";
 import { uploadImageToSupabase } from "@/lib/api/uploadImage";
@@ -21,8 +18,6 @@ export function SettingsManager({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const [newPassword, setNewPassword] = useState("");
-  const [pwMessage, setPwMessage] = useState<string | null>(null);
   const [uploadingDesktopHero, setUploadingDesktopHero] = useState(false);
   const [uploadingMobileHero, setUploadingMobileHero] = useState(false);
 
@@ -75,9 +70,8 @@ export function SettingsManager({
     setSaving(true);
     setMessage(null);
     if (!isSupabaseConfigured()) {
-      setPwMessage(
-        "Fixed Admin ID & password are managed in server environment variables (ADMIN_LOGIN_ID / ADMIN_LOGIN_PASSWORD in .env)."
-      );
+      setMessage("Supabase environment variables are not configured.");
+      setSaving(false);
       return;
     }
     try {
@@ -106,33 +100,6 @@ export function SettingsManager({
       ? settings.featured_project_ids.filter((x) => x !== id)
       : [...settings.featured_project_ids, id].slice(0, 8);
     setSettings({ ...settings, featured_project_ids: next });
-  }
-
-  async function handlePasswordUpdate(e: FormEvent) {
-    e.preventDefault();
-    setPwMessage(null);
-    if (newPassword.length < 8) {
-      setPwMessage("Password must be at least 8 characters.");
-      return;
-    }
-    if (!isSupabaseConfigured()) {
-      setPwMessage(
-        "Fixed Admin ID & password are managed in server environment variables (ADMIN_LOGIN_ID / ADMIN_LOGIN_PASSWORD in .env)."
-      );
-      return;
-    }
-    try {
-      const supabase = getSupabaseBrowserClient();
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) {
-        setPwMessage(error.message);
-      } else {
-        setNewPassword("");
-        setPwMessage("Administrator password updated.");
-      }
-    } catch {
-      setPwMessage("Unable to update password.");
-    }
   }
 
   return (
@@ -404,31 +371,20 @@ export function SettingsManager({
         </section>
       </form>
 
-      <form
-        onSubmit={handlePasswordUpdate}
-        className="space-y-4 border border-border bg-bg-card p-6"
-      >
+      <div className="space-y-2 border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2.5">
           <KeyRound className="h-4 w-4 text-accent" />
-          <h2 className="font-serif text-2xl text-text-primary">
-            Update Administrator Password
+          <h2 className="font-serif text-xl text-text-primary">
+            Administrator Credentials
           </h2>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            type="password"
-            minLength={8}
-            placeholder="New password (8+ characters)"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className="flex-1 border border-border bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary"
-          />
-          <Button type="submit" variant="outline">
-            Update Password
-          </Button>
-        </div>
-        {pwMessage ? <p className="text-xs text-accent">{pwMessage}</p> : null}
-      </form>
+        <p className="text-xs leading-relaxed text-text-secondary">
+          Single-administrator sign-in credentials and session signing are managed strictly on the server via{" "}
+          <code className="text-accent">ADMIN_LOGIN_ID</code>,{" "}
+          <code className="text-accent">ADMIN_LOGIN_PASSWORD</code>, and{" "}
+          <code className="text-accent">ADMIN_SESSION_SECRET</code> environment variables (using HttpOnly cookies with no browser storage).
+        </p>
+      </div>
     </div>
   );
 }

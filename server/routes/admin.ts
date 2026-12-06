@@ -88,6 +88,85 @@ export const adminRouter = Router();
 
 adminRouter.use(requireAdmin);
 
+// Generate a short-lived signed upload URL so browser can upload up to 25 MB directly to Supabase Storage (bypasses Vercel 4.5 MB limit)
+adminRouter.post("/upload-url", async (req, res) => {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    res.status(503).json({ error: "Database not configured." });
+    return;
+  }
+
+  const body = (req.body ?? {}) as { filename?: unknown; contentType?: unknown };
+  const rawType =
+    typeof body.contentType === "string"
+      ? body.contentType.split(";")[0]?.trim().toLowerCase()
+      : "";
+
+  if (!rawType || !ALLOWED_UPLOAD_MIME.has(rawType)) {
+    res.status(400).json({
+      error: "Unsupported file format. Upload JPG, PNG, WebP, AVIF, or PDF.",
+    });
+    return;
+  }
+
+  const rawName =
+    typeof body.filename === "string"
+      ? body.filename
+      : rawType === "application/pdf"
+        ? "cv.pdf"
+        : "image.jpg";
+  const baseName = rawName
+    .replace(/\.[^.]+$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const ext =
+    rawType === "application/pdf"
+      ? "pdf"
+      : rawType === "image/png"
+        ? "png"
+        : rawType === "image/webp"
+          ? "webp"
+          : rawType === "image/avif"
+            ? "avif"
+            : "jpg";
+  const dateFolder = new Date().toISOString().slice(0, 7);
+  const prefix = rawType === "application/pdf" ? "documents" : "uploads";
+  const objectPath = `${prefix}/${dateFolder}/${crypto.randomUUID()}-${baseName || "file"}.${ext}`;
+
+  try {
+    await ensureStorageBucket(supabase);
+    const { data: signed, error: signError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .createSignedUploadUrl(objectPath);
+
+    if (signError || !signed) {
+      res.status(400).json({
+        error: signError?.message ?? "Unable to create Supabase upload URL.",
+      });
+      return;
+    }
+
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath);
+
+    res.status(201).json({
+      path: signed.path,
+      token: signed.token,
+      publicUrl,
+    });
+  } catch (err) {
+    res.status(500).json({
+      error:
+        err instanceof Error
+          ? err.message
+          : "Unable to prepare Supabase Storage upload.",
+    });
+  }
+});
+
 // Direct Image & PDF Upload to Supabase Storage
 adminRouter.post(
   "/upload",

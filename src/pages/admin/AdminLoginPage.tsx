@@ -45,9 +45,7 @@ export function AdminLoginPage() {
         navigate("/admin", { replace: true });
       }
     } catch {
-      setError(
-        "Unable to reach the Node.js server. Make sure `npm run dev` is running."
-      );
+      setError("Unable to reach the authentication server. Please try again.");
     } finally {
       setLoading(false);
     }

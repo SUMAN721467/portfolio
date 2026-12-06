@@ -2,6 +2,12 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let browserClient: SupabaseClient | null = null;
 
+const noopStorage = {
+  getItem: () => null,
+  setItem: () => undefined,
+  removeItem: () => undefined,
+};
+
 export function isSupabaseConfigured(): boolean {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -25,6 +31,7 @@ export function getSupabaseBrowserClient(): SupabaseClient {
 
   browserClient = createClient(url, anonKey, {
     auth: {
+      storage: noopStorage,
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,

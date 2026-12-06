@@ -17,10 +17,6 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import {
-  getSupabaseBrowserClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const ADMIN_LINKS = [
@@ -48,10 +44,6 @@ export function AdminSidebar({ adminEmail }: { adminEmail: string }) {
         method: "POST",
         credentials: "include",
       });
-      if (isSupabaseConfigured()) {
-        const supabase = getSupabaseBrowserClient();
-        await supabase.auth.signOut();
-      }
     } finally {
       navigate("/admin/login");
     }
