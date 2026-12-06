@@ -62,7 +62,7 @@ export function WorkPage() {
     catParam && categories.some((c) => c.slug === catParam) ? catParam : "all";
 
   return (
-    <div className="bg-bg-primary pb-16 pt-24 sm:pb-24 sm:pt-28 lg:pb-28 lg:pt-32">
+    <div className="bg-transparent pb-16 pt-24 sm:pb-24 sm:pt-28 lg:pb-28 lg:pt-32">
       <div className="editorial-container">
         <Reveal>
           <p className="editorial-label">Portfolio</p>

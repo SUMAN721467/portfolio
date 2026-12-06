@@ -70,13 +70,20 @@ export function Navbar({ brandName }: { brandName: string }) {
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  "font-label text-xs font-medium uppercase tracking-[0.2em] transition-colors duration-300",
+                  "relative py-1.5 font-label text-xs font-medium uppercase tracking-[0.2em] transition-colors duration-300",
                   active
                     ? "text-accent"
                     : "text-text-secondary hover:text-text-primary"
                 )}
               >
                 {item.label}
+                {active ? (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-x-0 -bottom-0.5 h-px bg-accent"
+                  />
+                ) : null}
               </Link>
             );
           })}

@@ -95,7 +95,7 @@ function ReelCard({
   return (
     <div
       ref={cardRef}
-      className="w-[172px] shrink-0 rounded-xl border border-accent/35 bg-bg-card p-[3px] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-accent/80 sm:w-[196px] sm:p-1 lg:w-[216px]"
+      className="relative w-[172px] shrink-0 rounded-xl border border-accent/35 bg-bg-card p-[3px] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-all duration-300 ease-cinematic hover:z-30 hover:-translate-y-2.5 hover:scale-[1.06] hover:border-accent hover:shadow-[0_24px_48px_rgba(0,0,0,0.85),0_0_24px_rgba(182,154,117,0.22)] sm:w-[196px] sm:p-1 lg:w-[216px]"
     >
       <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[9px] bg-bg-secondary">
         <img
@@ -405,7 +405,7 @@ export function ShowReelsSection({ reels }: { reels: ShowReel[] }) {
   return (
     <section
       ref={sectionRef}
-      className="overflow-hidden border-b border-border bg-bg-primary py-10 sm:py-12 lg:py-14"
+      className="overflow-hidden border-b border-border bg-transparent py-10 sm:py-12 lg:py-14"
     >
       <div className="editorial-container">
         <Reveal>
@@ -456,7 +456,7 @@ export function ShowReelsSection({ reels }: { reels: ShowReel[] }) {
       </div>
 
       <div
-        className="relative mt-7 sm:mt-8"
+        className="relative mt-3 sm:mt-4"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => {
           setIsHovered(false);
@@ -478,7 +478,7 @@ export function ShowReelsSection({ reels }: { reels: ShowReel[] }) {
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUpOrLeave}
-          className="no-scrollbar flex overflow-x-auto select-none"
+          className="no-scrollbar flex overflow-x-auto py-9 select-none"
         >
           <div
             ref={trackRef}

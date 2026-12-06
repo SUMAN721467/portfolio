@@ -53,7 +53,7 @@ export function ContactPage() {
     : `https://www.instagram.com/${instagramValue.replace(/^@/, "")}/`;
 
   return (
-    <div className="bg-bg-primary pb-14 pt-24 lg:pb-20 lg:pt-28">
+    <div className="bg-transparent pb-14 pt-24 lg:pb-20 lg:pt-28">
       <div className="editorial-container">
         <Reveal>
           <p className="editorial-label">Enquiries</p>

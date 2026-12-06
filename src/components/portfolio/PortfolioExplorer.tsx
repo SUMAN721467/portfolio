@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import type { Category, Project } from "@/types/database";
 import { MasonryGallery } from "@/components/portfolio/MasonryGallery";
@@ -73,13 +74,20 @@ export function PortfolioExplorer({
             aria-selected={selectedSlug === "all"}
             onClick={() => handleSelectCategory("all")}
             className={cn(
-              "border px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.16em] transition-colors sm:px-4 sm:py-2 sm:text-[11px]",
+              "relative overflow-hidden border px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.16em] transition-colors sm:px-4 sm:py-2 sm:text-[11px]",
               selectedSlug === "all"
-                ? "border-accent bg-accent text-bg-primary"
+                ? "border-accent text-bg-primary"
                 : "border-border bg-bg-card text-text-secondary hover:border-accent/60 hover:text-text-primary"
             )}
           >
-            All Work
+            {selectedSlug === "all" ? (
+              <motion.span
+                layoutId="work-category-pill"
+                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                className="absolute inset-0 bg-accent"
+              />
+            ) : null}
+            <span className="relative z-10">All Work</span>
           </button>
           {categories.map((cat) => (
             <button
@@ -89,13 +97,20 @@ export function PortfolioExplorer({
               aria-selected={selectedSlug === cat.slug}
               onClick={() => handleSelectCategory(cat.slug)}
               className={cn(
-                "border px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.16em] transition-colors sm:px-4 sm:py-2 sm:text-[11px]",
+                "relative overflow-hidden border px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.16em] transition-colors sm:px-4 sm:py-2 sm:text-[11px]",
                 selectedSlug === cat.slug
-                  ? "border-accent bg-accent text-bg-primary"
+                  ? "border-accent text-bg-primary"
                   : "border-border bg-bg-card text-text-secondary hover:border-accent/60 hover:text-text-primary"
               )}
             >
-              {cat.name}
+              {selectedSlug === cat.slug ? (
+                <motion.span
+                  layoutId="work-category-pill"
+                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                  className="absolute inset-0 bg-accent"
+                />
+              ) : null}
+              <span className="relative z-10">{cat.name}</span>
             </button>
           ))}
         </div>

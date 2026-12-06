@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], summary, label, .cursor-pointer, [data-cursor="interactive"]';
@@ -60,7 +61,7 @@ export function CustomCursor() {
       targetX = e.clientX;
       targetY = e.clientY;
 
-      // Instant GPU-composited positioning for zero perceived lag
+      // Instant GPU-composited AF crosshair center for zero lag
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
 
       if (!visible) {
@@ -85,6 +86,7 @@ export function CustomCursor() {
         ring.classList.add("is-input");
         dot.classList.add("is-input");
         ring.classList.remove("is-hover");
+        dot.classList.remove("is-hover");
         return;
       }
 
@@ -131,10 +133,66 @@ export function CustomCursor() {
     };
   }, []);
 
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]">
-      <div ref={ringRef} className="cinema-cursor-ring" />
-      <div ref={dotRef} className="cinema-cursor-dot" />
-    </div>
+  const nodes = (
+    <>
+      {/* Outer Camera Viewfinder Corner Brackets + Aperture Ring */}
+      <div ref={ringRef} aria-hidden="true" className="cinema-cursor-ring">
+        <svg
+          viewBox="0 0 40 40"
+          fill="none"
+          className="cinema-cursor-vf h-full w-full"
+        >
+          <path
+            d="M3 11V4.5A1.5 1.5 0 0 1 4.5 3H11"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinecap="round"
+          />
+          <path
+            d="M29 3H35.5A1.5 1.5 0 0 1 37 4.5V11"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinecap="round"
+          />
+          <path
+            d="M3 29V35.5A1.5 1.5 0 0 0 4.5 37H11"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinecap="round"
+          />
+          <path
+            d="M29 37H35.5A1.5 1.5 0 0 0 37 35.5V29"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="20"
+            cy="20"
+            r="9.5"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            strokeOpacity="0.55"
+            strokeDasharray="2.5 2.5"
+          />
+        </svg>
+      </div>
+
+      {/* Instant Center AF Crosshair Point */}
+      <div ref={dotRef} aria-hidden="true" className="cinema-cursor-dot">
+        <svg viewBox="0 0 12 12" fill="none" className="h-full w-full">
+          <path
+            d="M6 1V3.5M6 8.5V11M1 6H3.5M8.5 6H11"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <circle cx="6" cy="6" r="1.45" fill="currentColor" />
+        </svg>
+      </div>
+    </>
   );
+
+  if (typeof document === "undefined") return nodes;
+  return createPortal(nodes, document.body);
 }

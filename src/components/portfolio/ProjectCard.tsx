@@ -21,15 +21,15 @@ export function ProjectCard({ project, priority = false }: ProjectCardProps) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 20, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: false, amount: 0.15, margin: "-20px 0px -14% 0px" }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="group mb-3.5 break-inside-avoid sm:mb-5"
     >
       <Link
         to={`/work/${project.slug}`}
-        className="block rounded-xl border border-accent/35 bg-bg-card p-[3px] shadow-[0_10px_26px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-accent/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:p-1"
+        className="relative block rounded-xl border border-accent/35 bg-bg-card p-[3px] shadow-[0_10px_26px_rgba(0,0,0,0.45)] transition-all duration-300 ease-cinematic hover:z-20 hover:-translate-y-1.5 hover:scale-[1.02] hover:border-accent hover:shadow-[0_18px_40px_rgba(0,0,0,0.65)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:p-1"
       >
         <div
           className="relative w-full overflow-hidden rounded-[9px] bg-bg-secondary"

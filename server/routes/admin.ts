@@ -237,7 +237,7 @@ adminRouter.post(
         .from(STORAGE_BUCKET)
         .upload(objectPath, body, {
           contentType,
-          cacheControl: "3600",
+          cacheControl: "31536000",
           upsert: false,
         });
 

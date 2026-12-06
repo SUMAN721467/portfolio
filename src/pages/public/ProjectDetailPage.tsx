@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +22,7 @@ export function ProjectDetailPage() {
   const [project, setProject] = useState<ProjectWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
 
   const videos = project
     ? project.media.filter((m) => m.media_type === "video")
@@ -47,10 +49,12 @@ export function ProjectDetailPage() {
       if (e.key === "Escape") {
         setLightboxIndex(null);
       } else if (e.key === "ArrowRight" && totalLightboxItems > 1) {
+        setSlideDirection(1);
         setLightboxIndex((prev) =>
           prev === null ? null : (prev + 1) % totalLightboxItems
         );
       } else if (e.key === "ArrowLeft" && totalLightboxItems > 1) {
+        setSlideDirection(-1);
         setLightboxIndex((prev) =>
           prev === null
             ? null
@@ -111,7 +115,7 @@ export function ProjectDetailPage() {
     lightboxIndex !== null ? lightboxItems[lightboxIndex] ?? null : null;
 
   return (
-    <article className="bg-bg-primary pb-16 pt-20 lg:pb-24">
+    <article className="bg-transparent pb-16 pt-20 lg:pb-24">
       <header className="relative overflow-hidden border-b border-border bg-bg-secondary">
         <img
           src={resolveMediaUrl(project.cover_image_url, 1920)}
@@ -220,8 +224,16 @@ export function ProjectDetailPage() {
               const resolvedSrc = resolveMediaUrl(item.url, 1200);
               const alt = item.alt_text || item.title || project.title;
               return (
-                <figure
+                <motion.figure
                   key={item.id}
+                  initial={{ opacity: 0, y: 20, scale: 0.985 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.1 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: Math.min((idx % 6) * 0.05, 0.25),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   className="mb-3.5 break-inside-avoid rounded-xl border border-accent/35 bg-bg-card p-[3px] shadow-[0_10px_26px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-accent/80 sm:mb-5 sm:p-1"
                 >
                   <button
@@ -243,7 +255,7 @@ export function ProjectDetailPage() {
                       }`}
                     />
                   </button>
-                </figure>
+                </motion.figure>
               );
             })}
           </div>
@@ -354,107 +366,123 @@ export function ProjectDetailPage() {
         </div>
       </section>
 
-      {activeLightboxItem ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeLightboxItem.alt_text || activeLightboxItem.title || project.title}
-          onClick={() => setLightboxIndex(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-sm sm:p-10"
-        >
-          <button
-            type="button"
+      <AnimatePresence>
+        {activeLightboxItem ? (
+          <motion.div
+            key="project-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeLightboxItem.alt_text || activeLightboxItem.title || project.title}
             onClick={() => setLightboxIndex(null)}
-            aria-label="Close media viewer"
-            className="absolute right-4 top-4 z-20 border border-border bg-bg-card p-2.5 text-text-primary transition-colors hover:border-accent hover:text-accent sm:right-6 sm:top-6"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-sm sm:p-10"
           >
-            <X className="h-5 w-5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              aria-label="Close media viewer"
+              className="absolute right-4 top-4 z-20 border border-border bg-bg-card p-2.5 text-text-primary transition-colors hover:border-accent hover:text-accent sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" />
+            </button>
 
-          {totalLightboxItems > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIndex((prev) =>
-                    prev === null
-                      ? null
-                      : (prev - 1 + totalLightboxItems) % totalLightboxItems
-                  );
-                }}
-                aria-label="Previous photo or video"
-                className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 bg-bg-card/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-bg-primary sm:left-6 sm:h-12 sm:w-12"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
+            {totalLightboxItems > 1 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSlideDirection(-1);
+                    setLightboxIndex((prev) =>
+                      prev === null
+                        ? null
+                        : (prev - 1 + totalLightboxItems) % totalLightboxItems
+                    );
+                  }}
+                  aria-label="Previous photo or video"
+                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 bg-bg-card/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-bg-primary sm:left-6 sm:h-12 sm:w-12"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIndex((prev) =>
-                    prev === null ? null : (prev + 1) % totalLightboxItems
-                  );
-                }}
-                aria-label="Next photo or video"
-                className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 bg-bg-card/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-bg-primary sm:right-6 sm:h-12 sm:w-12"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          ) : null}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSlideDirection(1);
+                    setLightboxIndex((prev) =>
+                      prev === null ? null : (prev + 1) % totalLightboxItems
+                    );
+                  }}
+                  aria-label="Next photo or video"
+                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 bg-bg-card/90 text-text-primary shadow-lg backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-bg-primary sm:right-6 sm:h-12 sm:w-12"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            ) : null}
 
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-5xl flex-col items-center justify-center px-10 sm:px-14"
-          >
-            {activeLightboxItem.media_type === "video" ? (
-              <div
-                className={
-                  activeLightboxItem.height > activeLightboxItem.width
-                    ? "w-full max-w-[360px]"
-                    : "w-full max-w-4xl"
-                }
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeLightboxItem.id}
+                initial={{ opacity: 0, x: slideDirection * 48, scale: 0.97 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: slideDirection * -48, scale: 0.97 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="flex max-h-[90vh] w-full max-w-5xl flex-col items-center justify-center px-10 sm:px-14"
               >
-                <SmartVideoPlayer
-                  key={activeLightboxItem.id}
-                  url={activeLightboxItem.url}
-                  source={activeLightboxItem.video_source}
-                  posterUrl={activeLightboxItem.poster_url || project.cover_image_url}
-                  title={activeLightboxItem.title || project.title}
-                  width={activeLightboxItem.width}
-                  height={activeLightboxItem.height}
-                />
-              </div>
-            ) : (
-              <div className="rounded-xl border border-accent/40 bg-bg-card p-1 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-1.5">
-                <img
-                  src={resolveMediaUrl(activeLightboxItem.url, 1920)}
-                  alt={
-                    activeLightboxItem.alt_text ||
-                    activeLightboxItem.title ||
-                    project.title
+              {activeLightboxItem.media_type === "video" ? (
+                <div
+                  className={
+                    activeLightboxItem.height > activeLightboxItem.width
+                      ? "w-full max-w-[360px]"
+                      : "w-full max-w-4xl"
                   }
-                  className="max-h-[80vh] max-w-full rounded-[9px] object-contain"
-                />
-              </div>
-            )}
+                >
+                  <SmartVideoPlayer
+                    key={activeLightboxItem.id}
+                    url={activeLightboxItem.url}
+                    source={activeLightboxItem.video_source}
+                    posterUrl={activeLightboxItem.poster_url || project.cover_image_url}
+                    title={activeLightboxItem.title || project.title}
+                    width={activeLightboxItem.width}
+                    height={activeLightboxItem.height}
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl border border-accent/40 bg-bg-card p-1 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-1.5">
+                  <img
+                    src={resolveMediaUrl(activeLightboxItem.url, 1920)}
+                    alt={
+                      activeLightboxItem.alt_text ||
+                      activeLightboxItem.title ||
+                      project.title
+                    }
+                    className="max-h-[80vh] max-w-full rounded-[9px] object-contain"
+                  />
+                </div>
+              )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-center">
-              <span className="border border-accent/40 bg-bg-card/90 px-3 py-1 font-label text-[10px] uppercase tracking-[0.18em] text-accent">
-                {(lightboxIndex ?? 0) + 1} / {totalLightboxItems} ·{" "}
-                {activeLightboxItem.media_type === "video" ? "Video" : "Photo"}
-              </span>
-              {activeLightboxItem.title ? (
-                <span className="text-xs text-text-secondary">
-                  {activeLightboxItem.title}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-center">
+                <span className="border border-accent/40 bg-bg-card/90 px-3 py-1 font-label text-[10px] uppercase tracking-[0.18em] text-accent">
+                  {(lightboxIndex ?? 0) + 1} / {totalLightboxItems} ·{" "}
+                  {activeLightboxItem.media_type === "video" ? "Video" : "Photo"}
                 </span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
+                {activeLightboxItem.title ? (
+                  <span className="text-xs text-text-secondary">
+                    {activeLightboxItem.title}
+                  </span>
+                ) : null}
+              </div>
+            </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </article>
   );
 }

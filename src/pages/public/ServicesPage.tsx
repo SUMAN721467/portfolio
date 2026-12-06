@@ -37,7 +37,7 @@ export function ServicesPage() {
   const projectById = new Map(projects.map((p) => [p.id, p]));
 
   return (
-    <div className="bg-bg-primary pb-14 pt-24 lg:pb-20 lg:pt-28">
+    <div className="bg-transparent pb-14 pt-24 lg:pb-20 lg:pt-28">
       <div className="editorial-container">
         <Reveal>
           <p className="editorial-label">Capabilities</p>
@@ -59,7 +59,7 @@ export function ServicesPage() {
               <Reveal key={service.id} delay={0.04}>
                 <section
                   id={service.slug}
-                  className="grid gap-10 border border-border bg-bg-card p-6 sm:p-10 lg:grid-cols-12 lg:items-center"
+                  className="group grid gap-10 border border-border bg-bg-card p-6 transition-all duration-300 ease-cinematic hover:border-accent/60 sm:p-10 lg:grid-cols-12 lg:items-center"
                 >
                   <div
                     className={
@@ -68,13 +68,13 @@ export function ServicesPage() {
                         : "lg:col-span-5"
                     }
                   >
-                    <div className="rounded-xl border border-accent/35 bg-bg-card p-1 shadow-[0_12px_30px_rgba(0,0,0,0.5)]">
+                    <div className="rounded-xl border border-accent/35 bg-bg-card p-1 shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-colors duration-300 group-hover:border-accent/80">
                       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[9px] bg-bg-secondary">
                         <img
                           src={resolveMediaUrl(service.cover_image_url, 1200)}
                           alt={service.title}
                           loading="lazy"
-                          className="h-full w-full object-cover object-top"
+                          className="h-full w-full object-cover object-top transition-transform duration-700 ease-cinematic group-hover:scale-[1.05]"
                         />
                       </div>
                     </div>

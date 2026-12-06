@@ -28,7 +28,7 @@ export function Footer({ profile, settings }: FooterProps) {
     : `https://www.instagram.com/${instagramValue.replace(/^@/, "")}/`;
 
   return (
-    <footer className="border-t border-border bg-bg-secondary">
+    <footer className="border-t border-border bg-bg-secondary/75 backdrop-blur-sm">
       <div className="editorial-container py-10 lg:py-12">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">

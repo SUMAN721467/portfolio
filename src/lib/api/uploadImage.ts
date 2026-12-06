@@ -11,6 +11,8 @@ export interface UploadedImageResult {
 }
 
 const MAX_SERVER_PROXY_BYTES = 4 * 1024 * 1024; // 4 MB safety margin for Vercel serverless functions
+const MAX_UPLOAD_DIMENSION = 2400;
+const COMPRESS_THRESHOLD_BYTES = 450 * 1024;
 
 export function measureImageDimensions(
   file: File
@@ -28,6 +30,72 @@ export function measureImageDimensions(
       URL.revokeObjectURL(objectUrl);
       resolve({ width: 1600, height: 1000 });
     };
+    img.src = objectUrl;
+  });
+}
+
+async function optimizeImageForWeb(
+  file: File
+): Promise<{ file: File; width: number; height: number }> {
+  const originalDims = await measureImageDimensions(file);
+
+  const needsResize =
+    originalDims.width > MAX_UPLOAD_DIMENSION ||
+    originalDims.height > MAX_UPLOAD_DIMENSION;
+  const shouldCompress = needsResize || file.size > COMPRESS_THRESHOLD_BYTES;
+
+  if (!shouldCompress || typeof document === "undefined") {
+    return { file, ...originalDims };
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const naturalW = img.naturalWidth || originalDims.width;
+      const naturalH = img.naturalHeight || originalDims.height;
+      const scale = Math.min(
+        1,
+        MAX_UPLOAD_DIMENSION / Math.max(naturalW, naturalH)
+      );
+      const targetW = Math.max(1, Math.round(naturalW * scale));
+      const targetH = Math.max(1, Math.round(naturalH * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve({ file, width: naturalW, height: naturalH });
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || (!needsResize && blob.size >= file.size)) {
+            resolve({ file, width: naturalW, height: naturalH });
+            return;
+          }
+          const webpName = `${file.name.replace(/\.[^.]+$/, "") || "image"}.webp`;
+          const optimized = new File([blob], webpName, {
+            type: "image/webp",
+            lastModified: Date.now(),
+          });
+          resolve({ file: optimized, width: targetW, height: targetH });
+        },
+        "image/webp",
+        0.88
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ file, ...originalDims });
+    };
+
     img.src = objectUrl;
   });
 }
@@ -58,7 +126,7 @@ async function uploadFileDirectOrProxy(
           .from("portfolio-media")
           .uploadToSignedUrl(signData.path, signData.token, file, {
             contentType,
-            cacheControl: "3600",
+            cacheControl: "31536000",
           });
 
         if (!putError) {
@@ -111,15 +179,16 @@ export async function uploadImageToSupabase(
     );
   }
 
-  const [{ width, height }, url] = await Promise.all([
-    measureImageDimensions(file),
-    uploadFileDirectOrProxy(file, file.type || "image/jpeg"),
-  ]);
+  const optimized = await optimizeImageForWeb(file);
+  const url = await uploadFileDirectOrProxy(
+    optimized.file,
+    optimized.file.type || "image/jpeg"
+  );
 
   return {
     url,
-    width,
-    height,
+    width: optimized.width,
+    height: optimized.height,
   };
 }
 

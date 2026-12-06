@@ -32,16 +32,16 @@ export function AboutPage() {
   }, [configured]);
 
   return (
-    <div className="bg-bg-primary pb-14 pt-24 lg:pb-20 lg:pt-28">
+    <div className="bg-transparent pb-14 pt-24 lg:pb-20 lg:pt-28">
       <div className="editorial-container">
         <div className="grid gap-8 border-b border-border pb-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-12">
           <Reveal className="lg:col-span-4">
-            <div className="mx-auto w-full max-w-[356px] rounded-xl border border-accent/35 bg-bg-card p-1 shadow-[0_14px_36px_rgba(0,0,0,0.55)] lg:mx-0">
+            <div className="group mx-auto w-full max-w-[356px] rounded-xl border border-accent/35 bg-bg-card p-1 shadow-[0_14px_36px_rgba(0,0,0,0.55)] transition-all duration-300 ease-cinematic hover:-translate-y-1 hover:border-accent/80 lg:mx-0">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[9px] bg-bg-secondary">
                 <img
                   src={resolveProfileImageUrl(profile.profile_image_url)}
                   alt={`${profile.full_name} portrait`}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-cinematic group-hover:scale-[1.04]"
                 />
                 <div
                   aria-hidden="true"
