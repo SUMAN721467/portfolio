@@ -81,7 +81,36 @@ function extractStorageObjectPath(url: string | null | undefined): string | null
   const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
   const idx = url.indexOf(marker);
   if (idx === -1) return null;
-  return decodeURIComponent(url.slice(idx + marker.length));
+  const rawPath = url.slice(idx + marker.length).split(/[?#]/)[0];
+  return rawPath ? decodeURIComponent(rawPath) : null;
+}
+
+async function deleteReplacedStorageFiles(
+  supabase: SupabaseClient,
+  previousUrls: Array<string | null | undefined>,
+  nextUrls: Array<string | null | undefined>
+): Promise<void> {
+  const nextSet = new Set(
+    nextUrls
+      .map((u) => extractStorageObjectPath(u))
+      .filter((p): p is string => Boolean(p))
+  );
+
+  const toDelete = Array.from(
+    new Set(
+      previousUrls
+        .map((u) => extractStorageObjectPath(u))
+        .filter((p): p is string => Boolean(p))
+        .filter((p) => !nextSet.has(p))
+    )
+  );
+
+  if (toDelete.length > 0) {
+    await supabase.storage
+      .from(STORAGE_BUCKET)
+      .remove(toDelete)
+      .catch(() => null);
+  }
 }
 
 export const adminRouter = Router();
@@ -450,6 +479,7 @@ adminRouter.patch("/projects/:id", async (req, res) => {
     keys.length <= 2 &&
     keys.every((k) => k === "status" || k === "is_featured");
 
+  let previousCoverUrl: string | null = null;
   let payload: Record<string, unknown>;
   if (isQuickToggle) {
     payload = {};
@@ -467,6 +497,14 @@ adminRouter.patch("/projects/:id", async (req, res) => {
       });
       return;
     }
+    const { data: existingProject } = await supabase
+      .from("projects")
+      .select("cover_image_url")
+      .eq("id", req.params.id)
+      .maybeSingle();
+    previousCoverUrl =
+      (existingProject as { cover_image_url?: string | null } | null)
+        ?.cover_image_url ?? null;
     payload = { ...parsed.data, category_id: parsed.data.category_id || null };
   }
 
@@ -495,6 +533,14 @@ adminRouter.patch("/projects/:id", async (req, res) => {
   if (error) {
     res.status(400).json({ error: error.message });
     return;
+  }
+
+  if (!isQuickToggle && previousCoverUrl) {
+    await deleteReplacedStorageFiles(
+      supabase,
+      [previousCoverUrl],
+      [(data as Project).cover_image_url]
+    );
   }
 
   res.json({ project: data });
@@ -1212,6 +1258,12 @@ adminRouter.patch("/services", async (req, res) => {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid service." });
     return;
   }
+  const { data: previousService } = await supabase
+    .from("services")
+    .select("cover_image_url")
+    .eq("id", body.id)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from("services")
     .update(parsed.data)
@@ -1222,6 +1274,16 @@ adminRouter.patch("/services", async (req, res) => {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  await deleteReplacedStorageFiles(
+    supabase,
+    [
+      (previousService as { cover_image_url?: string | null } | null)
+        ?.cover_image_url,
+    ],
+    [parsed.data.cover_image_url]
+  );
+
   res.json({ service: data });
 });
 
@@ -1236,11 +1298,27 @@ adminRouter.delete("/services", async (req, res) => {
     res.status(400).json({ error: "Service id required." });
     return;
   }
+  const { data: existingService } = await supabase
+    .from("services")
+    .select("cover_image_url")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("services").delete().eq("id", id);
   if (error) {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  await deleteReplacedStorageFiles(
+    supabase,
+    [
+      (existingService as { cover_image_url?: string | null } | null)
+        ?.cover_image_url,
+    ],
+    []
+  );
+
   res.json({ ok: true });
 });
 
@@ -1303,6 +1381,12 @@ adminRouter.patch("/profile", async (req: AuthenticatedAdminRequest, res) => {
     return;
   }
 
+  const { data: previousProfile } = await supabase
+    .from("profiles")
+    .select("profile_image_url, cv_url")
+    .eq("id", targetId)
+    .maybeSingle();
+
   const updatePayload = validUserId
     ? { ...parsed.data, user_id: validUserId }
     : parsed.data;
@@ -1317,6 +1401,17 @@ adminRouter.patch("/profile", async (req: AuthenticatedAdminRequest, res) => {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  const prev = previousProfile as {
+    profile_image_url?: string | null;
+    cv_url?: string | null;
+  } | null;
+  await deleteReplacedStorageFiles(
+    supabase,
+    [prev?.profile_image_url, prev?.cv_url],
+    [parsed.data.profile_image_url, parsed.data.cv_url]
+  );
+
   res.json({ profile: data });
 });
 
@@ -1401,6 +1496,17 @@ adminRouter.patch("/settings", async (req, res) => {
     return;
   }
 
+  const { data: prevSettingsRow } = await supabase
+    .from("site_settings")
+    .select("hero_image_url, hero_mobile_image_url, social_share_image_url")
+    .eq("id", targetId)
+    .maybeSingle();
+  const previousSettings = prevSettingsRow as {
+    hero_image_url?: string | null;
+    hero_mobile_image_url?: string | null;
+    social_share_image_url?: string | null;
+  } | null;
+
   let { data, error } = await supabase
     .from("site_settings")
     .update(parsed.data)
@@ -1432,6 +1538,21 @@ adminRouter.patch("/settings", async (req, res) => {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  await deleteReplacedStorageFiles(
+    supabase,
+    [
+      previousSettings?.hero_image_url,
+      previousSettings?.hero_mobile_image_url,
+      previousSettings?.social_share_image_url,
+    ],
+    [
+      parsed.data.hero_image_url,
+      parsed.data.hero_mobile_image_url,
+      parsed.data.social_share_image_url,
+    ]
+  );
+
   res.json({ settings: data });
 });
 
@@ -1511,6 +1632,12 @@ adminRouter.patch("/reels", async (req, res) => {
     });
     return;
   }
+  const { data: previousReel } = await supabase
+    .from("show_reels")
+    .select("poster_url")
+    .eq("id", body.id)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from("show_reels")
     .update({
@@ -1524,6 +1651,13 @@ adminRouter.patch("/reels", async (req, res) => {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  await deleteReplacedStorageFiles(
+    supabase,
+    [(previousReel as { poster_url?: string | null } | null)?.poster_url],
+    [parsed.data.poster_url]
+  );
+
   res.json({ reel: data });
 });
 
@@ -1538,10 +1672,23 @@ adminRouter.delete("/reels", async (req, res) => {
     res.status(400).json({ error: "Reel id required." });
     return;
   }
+  const { data: existingReel } = await supabase
+    .from("show_reels")
+    .select("poster_url")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("show_reels").delete().eq("id", id);
   if (error) {
     res.status(400).json({ error: error.message });
     return;
   }
+
+  await deleteReplacedStorageFiles(
+    supabase,
+    [(existingReel as { poster_url?: string | null } | null)?.poster_url],
+    []
+  );
+
   res.json({ ok: true });
 });

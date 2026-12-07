@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Volume2,
   VolumeX,
@@ -531,70 +532,73 @@ export function ShowReelsSection({ reels }: { reels: ShowReel[] }) {
       </div>
 
       {/* Big Screen 9:16 Modal Player */}
-      {modalReel && modalYtId ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={modalReel.title}
-          onClick={() => setModalReel(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-md"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex w-full max-w-[400px] flex-col items-center gap-3"
-          >
-            <div className="flex w-full items-center justify-between gap-3">
-              <p className="truncate font-serif text-lg text-text-primary sm:text-xl">
-                {modalReel.title}
-              </p>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleModalMute}
-                  aria-label={modalMuted ? "Unmute video" : "Mute video"}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-                    !modalMuted
-                      ? "border-accent bg-accent text-bg-primary"
-                      : "border-border bg-bg-card text-accent hover:border-accent"
-                  }`}
-                >
-                  {modalMuted ? (
-                    <VolumeX className="h-4 w-4" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalReel(null)}
-                  aria-label="Close big screen video"
-                  className="flex h-9 w-9 items-center justify-center border border-border bg-bg-card text-text-primary transition-colors hover:border-accent hover:text-accent"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+      {typeof document !== "undefined" && modalReel && modalYtId
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={modalReel.title}
+              onClick={() => setModalReel(null)}
+              className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg-primary/95 p-4 backdrop-blur-md"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative my-auto flex w-full max-w-[400px] flex-col items-center gap-3"
+              >
+                <div className="flex w-full items-center justify-between gap-3">
+                  <p className="truncate font-serif text-lg text-text-primary sm:text-xl">
+                    {modalReel.title}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleModalMute}
+                      aria-label={modalMuted ? "Unmute video" : "Mute video"}
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                        !modalMuted
+                          ? "border-accent bg-accent text-bg-primary"
+                          : "border-border bg-bg-card text-accent hover:border-accent"
+                      }`}
+                    >
+                      {modalMuted ? (
+                        <VolumeX className="h-4 w-4" />
+                      ) : (
+                        <Volume2 className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalReel(null)}
+                      aria-label="Close big screen video"
+                      className="flex h-9 w-9 items-center justify-center border border-border bg-bg-card text-text-primary transition-colors hover:border-accent hover:text-accent"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
 
-            <div className="w-full rounded-xl border border-accent/40 bg-bg-card p-1 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
-              <div className="relative aspect-[9/16] max-h-[78vh] w-full overflow-hidden rounded-[9px] bg-black">
-                <iframe
-                  ref={modalIframeRef}
-                  src={modalEmbedSrc}
-                  title={modalReel.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  onLoad={() => {
-                    sendYouTubeCommand(modalIframeRef.current, "mute");
-                    sendYouTubeCommand(modalIframeRef.current, "playVideo");
-                  }}
-                  className="h-full w-full border-0"
-                />
+                <div className="w-full rounded-xl border border-accent/40 bg-bg-card p-1 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
+                  <div className="relative aspect-[9/16] max-h-[78vh] w-full overflow-hidden rounded-[9px] bg-black">
+                    <iframe
+                      ref={modalIframeRef}
+                      src={modalEmbedSrc}
+                      title={modalReel.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                      onLoad={() => {
+                        sendYouTubeCommand(modalIframeRef.current, "mute");
+                        sendYouTubeCommand(modalIframeRef.current, "playVideo");
+                      }}
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
     </section>
   );
 }

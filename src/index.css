@@ -234,6 +234,41 @@ html.custom-cursor-active select {
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, black 35%, transparent 100%);
 }
 
+/* Warm gold spotlight & pattern light-up on blank background hover */
+.ambient-blank-hover-layer {
+  --mx: 50vw;
+  --my: 50vh;
+}
+
+.ambient-blank-glow {
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(182, 154, 117, 0.14) 0%,
+    rgba(182, 154, 117, 0.055) 40%,
+    transparent 74%
+  );
+}
+
+.ambient-minimal-pattern-lit {
+  background-image: radial-gradient(
+    circle,
+    rgba(228, 198, 150, 0.72) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 28px 28px;
+  background-position: center;
+  mask-image: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    black 0%,
+    transparent 76%
+  );
+  -webkit-mask-image: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    black 0%,
+    transparent 76%
+  );
+}
+
 .ambient-vignette {
   background: radial-gradient(
     ellipse 88% 82% at 50% 45%,
