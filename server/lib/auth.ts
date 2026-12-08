@@ -1,9 +1,16 @@
-import { createHash, createHmac, timingSafeEqual } from "crypto";
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "crypto";
 import type { NextFunction, Request, Response } from "express";
 import { getSupabaseAdmin } from "./supabase.js";
 
 export const ADMIN_COOKIE_NAME = "suman_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SCRYPT_KEYLEN = 64;
 
 export interface AuthenticatedAdminRequest extends Request {
   adminUser?: {
@@ -26,6 +33,30 @@ function sha256Equal(a: string, b: string): boolean {
   return timingSafeEqual(hashA, hashB);
 }
 
+export function hashAdminPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, SCRYPT_KEYLEN).toString("hex");
+  return `scrypt$${salt}$${derived}`;
+}
+
+export function verifyAdminPasswordHash(
+  password: string,
+  stored: string
+): boolean {
+  const parts = stored.split("$");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const [, salt, expectedHex] = parts;
+  if (!salt || !expectedHex) return false;
+  try {
+    const derived = scryptSync(password, salt, SCRYPT_KEYLEN);
+    const expected = Buffer.from(expectedHex, "hex");
+    if (derived.length !== expected.length) return false;
+    return timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
 export function verifyFixedAdminCredentials(
   loginId: string,
   password: string
@@ -41,6 +72,37 @@ export function verifyFixedAdminCredentials(
     sha256Equal(loginId.trim(), configuredId) &&
     sha256Equal(password, configuredPassword)
   );
+}
+
+export async function verifyAdminCredentials(
+  loginId: string,
+  password: string
+): Promise<boolean> {
+  const configuredId = process.env.ADMIN_LOGIN_ID?.trim();
+  if (!configuredId || !sha256Equal(loginId.trim(), configuredId)) {
+    return false;
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("admin_credentials")
+      .select("password_hash")
+      .eq("login_id", configuredId)
+      .maybeSingle();
+
+    const storedHash = (data as { password_hash?: string | null } | null)
+      ?.password_hash;
+    if (!error && storedHash) {
+      return verifyAdminPasswordHash(password, storedHash);
+    }
+  }
+
+  const configuredPassword = process.env.ADMIN_LOGIN_PASSWORD;
+  if (!configuredPassword) {
+    return false;
+  }
+  return sha256Equal(password, configuredPassword);
 }
 
 export function createAdminSessionToken(adminId: string): string {
