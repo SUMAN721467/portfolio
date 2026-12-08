@@ -9,7 +9,8 @@ import type { NextFunction, Request, Response } from "express";
 import { getSupabaseAdmin } from "./supabase.js";
 
 export const ADMIN_COOKIE_NAME = "suman_admin_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
+export const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
 const SCRYPT_KEYLEN = 64;
 
 export interface AuthenticatedAdminRequest extends Request {
@@ -106,8 +107,9 @@ export async function verifyAdminCredentials(
 }
 
 export function createAdminSessionToken(adminId: string): string {
-  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = Buffer.from(JSON.stringify({ sub: adminId, exp })).toString(
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + SESSION_TTL_SECONDS;
+  const payload = Buffer.from(JSON.stringify({ sub: adminId, iat, exp })).toString(
     "base64url"
   );
   const sig = createHmac("sha256", getSessionSecret())
@@ -135,11 +137,14 @@ export function verifyAdminSessionToken(
   try {
     const decoded = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8")
-    ) as { sub?: string; exp?: number };
+    ) as { sub?: string; iat?: number; exp?: number };
+    const now = Math.floor(Date.now() / 1000);
     if (
       typeof decoded.sub !== "string" ||
+      typeof decoded.iat !== "number" ||
       typeof decoded.exp !== "number" ||
-      decoded.exp < Math.floor(Date.now() / 1000)
+      decoded.exp <= now ||
+      decoded.exp - decoded.iat > SESSION_TTL_SECONDS
     ) {
       return null;
     }
@@ -175,7 +180,7 @@ export function isAllowedAdminEmail(email: string | undefined | null): boolean {
 
 export async function resolveAdminFromRequest(
   req: Request
-): Promise<{ id: string; email: string } | null> {
+): Promise<{ id: string; email: string; expiresAt?: number } | null> {
   // 1. Check signed HttpOnly cookie session (fixed admin ID/password login)
   const cookieToken = parseCookieHeader(req.headers.cookie, ADMIN_COOKIE_NAME);
   if (cookieToken) {
@@ -184,6 +189,7 @@ export async function resolveAdminFromRequest(
       return {
         id: verified.sub,
         email: `Admin ID: ${verified.sub}`,
+        expiresAt: verified.exp * 1000,
       };
     }
   }

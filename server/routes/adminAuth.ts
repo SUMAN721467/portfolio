@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import {
   ADMIN_COOKIE_NAME,
+  SESSION_TTL_MS,
   createAdminSessionToken,
   hashAdminPassword,
   requireAdmin,
@@ -75,7 +76,7 @@ adminAuthRouter.post("/login", async (req, res) => {
     sameSite: "lax",
     secure: isProd,
     path: "/",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: SESSION_TTL_MS,
   });
 
   res.json({
@@ -144,7 +145,7 @@ adminAuthRouter.post("/change-password", requireAdmin, async (req, res) => {
     return;
   }
 
-  // Refresh the signed session cookie for the administrator
+  // Refresh the signed 24h session cookie for the administrator
   const token = createAdminSessionToken(configuredId);
   const isProd = process.env.NODE_ENV === "production";
   res.cookie(ADMIN_COOKIE_NAME, token, {
@@ -152,7 +153,7 @@ adminAuthRouter.post("/change-password", requireAdmin, async (req, res) => {
     sameSite: "lax",
     secure: isProd,
     path: "/",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: SESSION_TTL_MS,
   });
 
   res.json({ ok: true, message: "Administrator password updated successfully." });

@@ -12,9 +12,20 @@ export async function adminFetch(
     headers.set("Content-Type", "application/json");
   }
 
-  return fetch(path, {
+  const res = await fetch(path, {
     ...init,
     credentials: "include",
     headers,
   });
+
+  if (
+    res.status === 401 &&
+    typeof window !== "undefined" &&
+    !path.includes("/api/admin/auth/login") &&
+    !path.includes("/api/admin/auth/me")
+  ) {
+    window.dispatchEvent(new CustomEvent("suman-admin-session-expired"));
+  }
+
+  return res;
 }

@@ -8,6 +8,7 @@ export function AdminLayout() {
     "checking"
   );
   const [adminLabel, setAdminLabel] = useState("");
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -19,11 +20,17 @@ export function AdminLayout() {
 
         if (res.ok) {
           const data = (await res.json()) as {
-            admin?: { id?: string; email?: string };
+            admin?: { id?: string; email?: string; expiresAt?: number };
           };
           setAdminLabel(data.admin?.email || data.admin?.id || "Administrator");
+          setExpiresAt(
+            typeof data.admin?.expiresAt === "number"
+              ? data.admin.expiresAt
+              : null
+          );
           setStatus("authorized");
         } else {
+          setExpiresAt(null);
           setStatus("unauthorized");
         }
       } catch {
@@ -31,12 +38,55 @@ export function AdminLayout() {
       }
     }
 
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === "hidden") return;
+      void verify();
+    };
+
+    const onSessionExpired = () => {
+      if (!active) return;
+      setExpiresAt(null);
+      setStatus("unauthorized");
+    };
+
     void verify();
+    window.addEventListener("focus", onVisibilityOrFocus);
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+    window.addEventListener("suman-admin-session-expired", onSessionExpired);
 
     return () => {
       active = false;
+      window.removeEventListener("focus", onVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
+      window.removeEventListener("suman-admin-session-expired", onSessionExpired);
     };
   }, []);
+
+  useEffect(() => {
+    if (status !== "authorized" || !expiresAt) return;
+
+    const remainingMs = expiresAt - Date.now();
+    if (remainingMs <= 0) {
+      void fetch("/api/admin/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => null);
+      setStatus("unauthorized");
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void fetch("/api/admin/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => null);
+      setStatus("unauthorized");
+    }, remainingMs);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [status, expiresAt]);
 
   if (status === "checking") {
     return (
